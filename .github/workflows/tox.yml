@@ -3,6 +3,8 @@ name: Python package with Tox
 
 on: [pull_request]
 
+permissions: {}
+
 jobs:
   build:
     runs-on: ${{ matrix.os }}
