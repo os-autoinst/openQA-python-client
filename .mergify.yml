@@ -17,7 +17,8 @@ pull_request_rules:
           - "#review-requested=0"
     actions: &merge
       merge:
-        method: merge
+        # the repository settings allow rebase merges only
+        method: rebase
   - name: automatic merge on special label
     conditions:
       - and: *base_checks
@@ -42,11 +43,11 @@ pull_request_rules:
       # A bump edits these paths only; a hand edit amended into the bot's own
       # commit would pass, which these conditions cannot detect
       - -files~=^(?!(\.github/workflows/[^/]+\.ya?ml)$).+
-    actions: &squash
+    actions: &rebase
       merge:
-        method: squash
+        method: rebase
   - name: require review for other dependabot updates
     conditions:
       - and: *bot_checks
       - "#approved-reviews-by>=1"
-    actions: *squash
+    actions: *rebase
