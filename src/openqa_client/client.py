@@ -242,7 +242,10 @@ class OpenQA_Client:
                 logger.debug("Error: %s", err)
                 time.sleep(wait)
                 newwait = min(wait + wait, 60)
-                return self.do_request(request, retries=retries - 1, wait=newwait)
+                # not just doing `parse=parse` because it makes mypy sad
+                if parse:
+                    return self.do_request(request, retries=retries - 1, wait=newwait, parse=True)
+                return self.do_request(request, retries=retries - 1, wait=newwait, parse=False)
             if isinstance(err, openqa_client.exceptions.RequestError):
                 raise err
             if isinstance(err, requests.exceptions.ConnectionError):

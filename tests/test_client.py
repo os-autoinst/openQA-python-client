@@ -208,6 +208,20 @@ class TestClient:
 
     @mock.patch("time.sleep", autospec=True)
     @mock.patch("requests.sessions.Session.send", autospec=True)
+    def test_do_request_retry_no_parse(self, fakesend, fakesleep, simple_config):
+        """Test do_request keeps parse=False when it retries."""
+        failresp = mock.Mock(ok=False, status_code=502)
+        okresp = mock.Mock(ok=True, status_code=200, headers={"content-type": "application/json"})
+        fakesend.side_effect = [failresp, okresp]
+        client = oqc.OpenQA_Client()
+        request = requests.Request(url=client.baseurl + "/api/v1/jobs", method="GET")
+        ret = client.do_request(request, parse=False)
+        assert fakesend.call_count == 2
+        assert ret is okresp, "do_request should have returned the response itself"
+        assert len(okresp.method_calls) == 0, "no methods must be called on response"
+
+    @mock.patch("time.sleep", autospec=True)
+    @mock.patch("requests.sessions.Session.send", autospec=True)
     def test_do_request_404(self, fakesend, fakesleep, simple_config):
         """Test do_request (response not OK but not in the retry list,
         default retries).
