@@ -35,18 +35,18 @@ class TestClient:
     """Tests for the client library."""
 
     @pytest.mark.parametrize(
-        "config_hosts",
+        ("config_hosts", "has_credentials"),
         [
-            ["localhost"],
-            ["openqa.fedoraproject.org"],
-            ["localhost", "openqa.fedoraproject.org"],
-            ["openqa.fedoraproject.org", "localhost"],
-            ["openqa.nokey.org", "localhost", "openqa.fedoraproject.org"],
-            ["http://openqa.fedoraproject.org", "openqa.fedoraproject.org"],
-            ["https://openqa.fedoraproject.org", "localhost"],
+            (["localhost"], False),
+            (["openqa.fedoraproject.org"], True),
+            (["localhost", "openqa.fedoraproject.org"], True),
+            (["openqa.fedoraproject.org", "localhost"], True),
+            (["openqa.nokey.org", "localhost", "openqa.fedoraproject.org"], True),
+            (["http://openqa.fedoraproject.org", "openqa.fedoraproject.org"], True),
+            (["https://openqa.fedoraproject.org", "localhost"], False),
         ],
     )
-    def test_config_hosts(self, config, config_hosts):
+    def test_config_hosts(self, config, config_hosts, has_credentials):
         """Test handling config files with various different hosts
         specified (sometimes one, sometimes more).
         """
@@ -71,7 +71,7 @@ class TestClient:
         # if server and scheme specified
         client = oqc.OpenQA_Client(server="openqa.fedoraproject.org", scheme="http")
         assert client.baseurl == "http://openqa.fedoraproject.org"
-        if "openqa.fedoraproject.org" in config_hosts:
+        if has_credentials:
             assert client.session.headers["X-API-Key"] == "aaaaaaaaaaaaaaaa"
             assert client.apisecret == "bbbbbbbbbbbbbbbb"
         else:
